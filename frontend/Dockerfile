@@ -16,6 +16,8 @@ RUN npm run build
 
 # ---- 运行层：standalone 产物，不含 node_modules/源码 ----
 FROM node:22-alpine AS runner
+# 基础镜像发布后 Alpine 仍可能提供 BusyBox/OpenSSL 等系统包安全补丁。
+RUN apk upgrade --no-cache
 ARG GIT_SHA=unknown
 LABEL org.opencontainers.image.title="campusclaw-frontend" \
       org.opencontainers.image.revision="${GIT_SHA}" \

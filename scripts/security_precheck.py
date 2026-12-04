@@ -136,10 +136,19 @@ def dependency_audit():
             continue
         # 只复制锁定依赖清单，项目中不存在私有索引或凭证。
         (EVIDENCE / f"{label}-requirements.txt").write_bytes(req.read_bytes())
-        args = [uvx, "--from", "pip-audit", "pip-audit", "--requirement", req, "--no-deps", "--disable-pip", "--format", "json", "--output", EVIDENCE / f"{label}-audit.json"]
-        rc, out, err, seconds = command(args)
-        (PRIVATE / f"{label}-audit-out.txt").write_bytes(out + err)
-        manifest["commands"].append({"name": label, "exit": rc, "seconds": seconds})
+        audit_path = EVIDENCE / f"{label}-audit.json"
+        args = [uvx, "--from", "pip-audit", "pip-audit", "--requirement", req, "--no-deps", "--disable-pip", "--timeout", "45", "--format", "json", "--output", audit_path]
+        for attempt in (1, 2):
+            audit_path.unlink(missing_ok=True)
+            rc, out, err, seconds = command(args, timeout=300)
+            (PRIVATE / f"{label}-audit-out.txt").write_bytes(out + err)
+            manifest["commands"].append({"name": label, "attempt": attempt, "exit": rc, "seconds": seconds})
+            try:
+                complete = isinstance(json.loads(audit_path.read_text(encoding="utf-8-sig"))["dependencies"], list)
+            except (OSError, ValueError, KeyError, TypeError):
+                complete = False
+            if complete:
+                break
     save("dependency-run.json", manifest)
     return manifest
 
@@ -321,6 +330,11 @@ def course_high_critical(deps):
     return npm_count, unknown
 
 
+def report_status(name, status, detail=""):
+    suffix = f"  ({detail})" if detail else ""
+    print(f"[{status}] {name}{suffix}", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--reuse-dependency-evidence", action="store_true", help="仅复查已有依赖证据，不冒充本次联网重扫")
@@ -334,38 +348,54 @@ def main():
            "tools": {rel: hashlib.sha256((ROOT / rel).read_bytes()).hexdigest() for rel in
                      ("scripts/security_precheck.py", "scripts/secret_scan.py", "apitest/probe_security_precheck.py")}}
     accounts = readonly_accounts()
+    report_status("演示账号检查", "BLOCKED" if "blocked" in accounts else "PASS", accounts.get("blocked", "四个演示身份齐全"))
     rc, out, err, seconds = command([PY, "apitest/probe_security_precheck.py", "--output", EVIDENCE / "api-probe.json"], timeout=120)
     (PRIVATE / "api-probe-out.txt").write_bytes(out + err)
     run["probe_exit"] = rc
-    print(f"接口探针退出码={rc}（1表示观察到红项，2表示执行未完成）", flush=True)
+    report_status("接口与权限探针", {0: "PASS", 1: "FAIL"}.get(rc, "BLOCKED"), f"退出码 {rc}")
     secrets = secret_baseline()
-    print(f"密钥扫描：疑似泄漏={secrets['leak_detected']}，范围完整={secrets['complete']}", flush=True)
+    report_status("密钥与运行产物扫描", "FAIL" if secrets["leak_detected"] else "PASS" if secrets["complete"] else "BLOCKED",
+                  f"疑似泄漏={secrets['leak_detected']}，范围完整={secrets['complete']}")
     if not args.reuse_dependency_evidence:
         dependency_audit()
+    else:
+        report_status("依赖审计来源", "WARN", "复用已有记录")
     deps = dependency_summary()
     unregistered, expired = check_dependency_exceptions(deps)
     npm_hc, pip_unknown = course_high_critical(deps)
-    if unregistered:
-        print(f"未登记的漏洞包：{unregistered}", flush=True)
-    if expired:
-        print(f"已过期的依赖例外登记：{expired}", flush=True)
-    print(f"课程高危判据：npm high+critical={npm_hc}；pip 未判级且有漏洞={pip_unknown}", flush=True)
-    print(json.dumps(deps, ensure_ascii=False), flush=True)
+    npm = deps.get("npm", {})
+    report_status("npm 依赖审计", "BLOCKED" if "blocked" in npm or npm_hc is None else "FAIL" if npm_hc else "PASS",
+                  npm.get("blocked", f"高危与严重={npm_hc}，中危={npm.get('moderate', '未知')}，低危={npm.get('low', '未知')}"))
+    for label, title in (("backend", "后端"), ("mcp", "MCP")):
+        item = deps.get(label, {})
+        count = item.get("vulnerable_packages")
+        report_status(f"{title}依赖审计", "BLOCKED" if "blocked" in item or count is None or count else "PASS",
+                      item.get("blocked", f"漏洞包={count}"))
+    report_status("漏洞例外登记", "FAIL" if unregistered or expired else "PASS",
+                  f"未登记={unregistered}，过期={expired}" if unregistered or expired else "登记有效")
+    report_status("课程高危判据", "BLOCKED" if npm_hc is None or pip_unknown else "FAIL" if npm_hc else "PASS",
+                  f"npm 高危与严重={npm_hc}，pip 未判级且有漏洞={pip_unknown}")
+    if npm.get("low", 0):
+        report_status("低危告警", "WARN", f"{npm['low']} 项，完整明细见依赖报告")
     after = fingerprint()
     run.update(finished=datetime.now(timezone.utc).isoformat(), source_unchanged=before == after,
                secret_leak_detected=secrets["leak_detected"], secret_scope_complete=secrets["complete"],
                unregistered_vulns=unregistered, expired_exceptions=expired,
                course_high_critical={"npm": npm_hc, "pip_unknown_severity": pip_unknown})
     save("source-after.json", after)
+    report_status("源码一致性", "PASS" if before == after else "FAIL")
     blocked = ("blocked" in accounts or rc == 2 or not secrets["complete"]
                or any("blocked" in d for d in deps.values()) or bool(pip_unknown) or npm_hc is None)
     # 红项：探针红、密钥泄漏、未登记/过期例外、课程高危未清零（登记例外不豁免）
     red = rc == 1 or secrets["leak_detected"] or bool(unregistered) or bool(expired) or bool(npm_hc and npm_hc > 0)
     run["exit"] = 1 if red or before != after else 2 if blocked else 0
-    run["status"] = "RED" if red else "BLOCKED" if blocked else "PASS"
+    run["status"] = {0: "PASS", 1: "RED", 2: "BLOCKED"}[run["exit"]]
     run["has_blocked_scope"] = blocked
     save("run.json", run)
-    print(f"安全自查={run['status']}，有待验范围={blocked}；reports/security-evidence/run.json", flush=True)
+    result_text = {0: "安全门禁全部通过", 1: "安全门禁未通过", 2: "安全门禁执行未完成"}[run["exit"]]
+    print(f"\n{result_text}（退出码 {run['exit']}）", flush=True)
+    print("完整报告：reports/security-evidence/run.json", flush=True)
+    print("依赖明细：reports/security-evidence/dependency-summary.json", flush=True)
     return run["exit"]
 
 

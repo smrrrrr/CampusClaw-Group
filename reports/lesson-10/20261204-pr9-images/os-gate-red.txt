@@ -1,0 +1,17 @@
+== 镜像 OS 层扫描汇总 ==
+  campusclaw-backend:548334581b9c87ff4dbb53955ecc8a6e64ea5418: HIGH=47 CRITICAL=0 其中例外放行=47
+  campusclaw-frontend:548334581b9c87ff4dbb53955ecc8a6e64ea5418: HIGH=7 CRITICAL=0 其中例外放行=0
+  campusclaw-mcp-tools:548334581b9c87ff4dbb53955ecc8a6e64ea5418: HIGH=47 CRITICAL=0 其中例外放行=47
+  已核验缓解：campusclaw-backend:548334581b9c87ff4dbb53955ecc8a6e64ea5418 CVE-2025-69720 ncurses-bin，运行镜像无 infocmp
+  已核验缓解：campusclaw-mcp-tools:548334581b9c87ff4dbb53955ecc8a6e64ea5418 CVE-2025-69720 ncurses-bin，运行镜像无 infocmp
+
+== 未通过的项 ==
+  ✗ HIGH CVE-2026-140044 busybox 装=1.37.0-r31 修=1.37.0-r32（campusclaw-frontend:548334581b9c87ff4dbb53955ecc8a6e64ea5418，未登记对应软件包的例外）
+  ✗ HIGH CVE-2026-140044 busybox-binsh 装=1.37.0-r31 修=1.37.0-r32（campusclaw-frontend:548334581b9c87ff4dbb53955ecc8a6e64ea5418，未登记对应软件包的例外）
+  ✗ HIGH CVE-2026-107494 libcrypto3 装=3.5.9-r0 修=3.5.10-r0（campusclaw-frontend:548334581b9c87ff4dbb53955ecc8a6e64ea5418，未登记对应软件包的例外）
+  ✗ HIGH CVE-2026-124709 libcrypto3 装=3.5.9-r0 修=3.5.9-r2（campusclaw-frontend:548334581b9c87ff4dbb53955ecc8a6e64ea5418，未登记对应软件包的例外）
+  ✗ HIGH CVE-2026-107494 libssl3 装=3.5.9-r0 修=3.5.10-r0（campusclaw-frontend:548334581b9c87ff4dbb53955ecc8a6e64ea5418，未登记对应软件包的例外）
+  ✗ HIGH CVE-2026-124709 libssl3 装=3.5.9-r0 修=3.5.9-r2（campusclaw-frontend:548334581b9c87ff4dbb53955ecc8a6e64ea5418，未登记对应软件包的例外）
+  ✗ HIGH CVE-2026-140044 ssl_client 装=1.37.0-r31 修=1.37.0-r32（campusclaw-frontend:548334581b9c87ff4dbb53955ecc8a6e64ea5418，未登记对应软件包的例外）
+
+结果：失败（7 项）

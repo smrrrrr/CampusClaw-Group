@@ -1,53 +1,55 @@
 {
   "source": "npm registry security audit API; pip-audit default PyPI vulnerability service",
-  "time": "2026-11-16T12:57:14.231024+00:00",
+  "time": "2026-12-04T02:56:10.437078+00:00",
   "commands": [
     {
       "name": "npm",
       "command": [
-        "/opt/homebrew/bin/npm",
+        "C:\\Users\\17424\\AppData\\Roaming\\TRAE SOLO CN\\ModularData\\ai-agent\\vm\\tools\\node\\npm.cmd",
         "audit",
         "--omit=dev",
         "--json",
         "--registry=https://registry.npmjs.org"
       ],
       "exit": 1,
-      "seconds": 4.393
+      "seconds": 5.484
     },
     {
       "name": "backend-export",
       "exit": 0,
-      "seconds": 0.039
+      "seconds": 0.047
     },
     {
       "name": "backend",
+      "attempt": 1,
       "exit": 0,
-      "seconds": 14.36
+      "seconds": 10.906
     },
     {
       "name": "mcp-export",
       "exit": 0,
-      "seconds": 0.016
+      "seconds": 0.032
     },
     {
       "name": "mcp",
+      "attempt": 1,
       "exit": 0,
-      "seconds": 5.056
+      "seconds": 4.25
     }
   ],
   "locks": {
-    "frontend/package-lock.json": "b94a745eb47dba3c6bbd6eef9de92faaeec583999808a411352b180c60134608",
-    "backend/uv.lock": "f596d3dbee2feba9228192560d57766a7e410c0f433f04f29e874b51cbfb1d09",
-    "mcp-server/uv.lock": "04af13d99e382a22c571f81f688304547d1744c634f2fb98646aa4c78c2ab827"
+    "frontend/package-lock.json": "fed4a49fcb8f089d3a495fe5de21f432e98937892f08356c7833784bfa92d088",
+    "backend/uv.lock": "43430b3300b3329c652b2ed7737afeb099ffa3b42009f1f1dca4b434d9869ac7",
+    "mcp-server/uv.lock": "452a67d1e235cd156a4facc5a2f74e7c5fff3c9d5216ee3fca30bab2adee4993"
   },
   "versions": {
     "npm": {
       "exit": 0,
-      "version": "11.12.1"
+      "version": "10.9.4"
     },
     "uv": {
       "exit": 0,
-      "version": "uv 0.13.5 (Homebrew 2026-10-22 aarch64-apple-darwin)"
+      "version": "uv 0.12.18 (01cb90c1a 2026-09-22 x86_64-pc-windows-msvc)"
     },
     "pip-audit": {
       "exit": 0,

@@ -74,7 +74,7 @@ def main() -> int:
     records = []
     batch_started = datetime.now(timezone.utc)
     for name, command, extra_env in steps():
-        env = {**os.environ, **extra_env} if extra_env else None
+        env = {**os.environ, **(extra_env or {}), "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
         started = time.time()
         result = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
         elapsed = time.time() - started

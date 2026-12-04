@@ -1,5 +1,7 @@
 """P1-3：离线漏洞门禁反例，P0-5：真实发现分类，审计存储故障告警。"""
 import io
+import contextlib
+import json
 import asyncio
 import logging
 import os
@@ -21,6 +23,42 @@ def check(name, value):
 
 
 def main():
+    # 检查真实 main 的输出和退出码，使用临时证据目录与阶段替身。
+    for scenario, expected_exit in (("pass", 0), ("red", 1), ("blocked", 2), ("source_changed", 1)):
+        deps = {"npm": {"high": 0, "critical": 0, "moderate": 0, "low": 4},
+                "backend": {"vulnerable_packages": 0}, "mcp": {"vulnerable_packages": 0}}
+        if scenario == "blocked":
+            deps["backend"] = {"blocked": "本次审计响应不完整"}
+        missing = ["npm:new-package"] if scenario == "red" else []
+        with tempfile.TemporaryDirectory() as folder, contextlib.ExitStack() as stack:
+            evidence = Path(folder)
+            output = io.StringIO()
+            stack.enter_context(patch.object(gate, "EVIDENCE", evidence))
+            stack.enter_context(patch.object(gate, "PRIVATE", evidence / "private"))
+            stack.enter_context(patch.object(gate, "fingerprint", side_effect=[{"code": "a"}, {"code": "b" if scenario == "source_changed" else "a"}]))
+            stack.enter_context(patch.object(gate, "readonly_accounts", return_value={}))
+            stack.enter_context(patch.object(gate, "command", return_value=(0, b"", b"", 0.01)))
+            stack.enter_context(patch.object(gate, "secret_baseline", return_value={"leak_detected": False, "complete": True}))
+            stack.enter_context(patch.object(gate, "dependency_audit"))
+            stack.enter_context(patch.object(gate, "dependency_summary", return_value=deps))
+            stack.enter_context(patch.object(gate, "check_dependency_exceptions", return_value=(missing, [])))
+            stack.enter_context(patch.object(sys, "argv", ["security_precheck.py"]))
+            with contextlib.redirect_stdout(output):
+                result = gate.main()
+            saved = json.loads((evidence / "run.json").read_text(encoding="utf-8"))
+            text = output.getvalue()
+            check("终端摘要 " + scenario + "：退出码和归档状态准确",
+                  result == expected_exit and saved["exit"] == expected_exit
+                  and saved["status"] == {0: "PASS", 1: "RED", 2: "BLOCKED"}[expected_exit])
+            check("终端摘要 " + scenario + "：简洁列表保留低危及证据路径",
+                  "[WARN] 低危告警" in text and "dependency-summary.json" in text and '"vulnerable_packages"' not in text)
+            if expected_exit:
+                check("终端摘要 " + scenario + "：失败或阻塞不能显示全部通过",
+                      "安全门禁全部通过" not in text and ("[FAIL]" in text or "[BLOCKED]" in text))
+            else:
+                check("终端摘要正常通过：显示最终成功且没有失败项",
+                      "安全门禁全部通过" in text and "[FAIL]" not in text and "[BLOCKED]" not in text)
+
     check("密钥扫描范围：按工作目录选择本项目 compose，不写死项目名",
           gate.pick_compose_project(None, [("other", "/tmp/other"), ("mine", str(ROOT))]) == "mine"
           and gate.pick_compose_project("explicit", [("mine", str(ROOT))]) == "explicit"

@@ -7,10 +7,13 @@
 """
 
 import importlib.util
+import contextlib
+import io
 import os
 import re
 import sys
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 
@@ -94,6 +97,18 @@ check("调用 ok 但调用记录查不到：失败", outcome([meta([{"ref": REF,
 check("调用 ok 且调用记录可查：通过",
       outcome([meta([{"ref": REF, "status": "ok"}])],
               audit=[{"tool_ref": REF, "status": "ok", "conversation_id": 7}]) == "passed")
+
+gate = load("gate_encoding_check", ROOT / "scripts" / "check.py")
+for extra_env in (None, gate.ISOLATED_ENV):
+    output = io.StringIO()
+    unicode_step = [("unicode-output", [sys.executable, "-c", "print('\\u2713 \\u4e2d\\u6587')"], extra_env)]
+    with patch.dict(os.environ, {"PYTHONUTF8": "0", "PYTHONIOENCODING": "gbk"}), \
+         patch.object(gate, "steps", return_value=unicode_step), \
+         patch.object(gate, "missing_prerequisites", return_value=[]), \
+         patch.object(sys, "argv", ["check.py"]), contextlib.redirect_stdout(output):
+        result = gate.main()
+    check("Windows GBK边界：子进程勾号与中文可输出，隔离环境=" + str(extra_env is not None),
+          result == 0 and "[PASS] unicode-output" in output.getvalue())
 
 print(f"\n结果：{sum(1 for _, ok in checks if ok)}/{len(checks)} 通过")
 failed = [n for n, ok in checks if not ok]
