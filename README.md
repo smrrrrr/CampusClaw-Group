@@ -138,6 +138,8 @@ make check-security
 
 `make check-security` 执行当次联网依赖审计，要求演示容器运行。PyPI 扫描请求超时为 45 秒，无完整响应时最多尝试两次，仍失败则保留 BLOCKED。2026-12-03 前端 Next 从 15.5.28 更新为 15.5.29，处置当次审计新增的三个 Next 公告。验证结果见 `openspec/changes/2026-12-03-refresh-security-dependencies/validation.md`。
 
+前端运行镜像在构建时执行 `apk upgrade --no-cache`，安装 Alpine 已发布的系统包补丁。镜像检查仍由 CI 的 `build-and-scan` 独立执行，记录见 `openspec/changes/2026-12-04-patch-frontend-alpine/validation.md`。
+
 安全门禁终端逐项显示 `[PASS]`、`[FAIL]`、`[BLOCKED]`，低危告警使用 `[WARN]` 提示。完整扫描明细保存于 `reports/security-evidence/dependency-summary.json` 和各审计 JSON，最终状态与退出码保存于 `reports/security-evidence/run.json`。
 
 Windows 没有 make 时运行 `backend\.venv\Scripts\python.exe scripts\check.py`。门禁依次执行 openspec 严格校验、分层检查、密钥扫描、前端类型检查和 `apitest/` 下全部离线回归，任一项失败即整体失败。回归使用临时数据库和假模型，即使本机 `.env` 填了真实 Key 也不会联网或消耗额度。每个脚本的覆盖范围见 [openspec/README.md](openspec/README.md#检查与交接)。
