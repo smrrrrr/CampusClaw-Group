@@ -1,0 +1,25 @@
+{
+  "started": "2026-12-03T14:01:18.415874+00:00",
+  "dependency_evidence_reused": false,
+  "business_changes": false,
+  "git_head": "378ba4678e2a5c60722ea9c8b4581da8238b66df",
+  "tools": {
+    "scripts/security_precheck.py": "a11de8d8746d1593ced4719b7cf28155492d130757ca695da31afa8788e4d2a9",
+    "scripts/secret_scan.py": "977417583f7c01a8b5b723bf996243101a2d12de4a9353ea379f6379151840f1",
+    "apitest/probe_security_precheck.py": "026e2a553eea0cee5a81738a34854464153c45cf7d4598a9c41417a04369d794"
+  },
+  "probe_exit": 0,
+  "finished": "2026-12-03T14:01:52.470559+00:00",
+  "source_unchanged": true,
+  "secret_leak_detected": false,
+  "secret_scope_complete": true,
+  "unregistered_vulns": [],
+  "expired_exceptions": [],
+  "course_high_critical": {
+    "npm": 0,
+    "pip_unknown_severity": []
+  },
+  "exit": 0,
+  "status": "PASS",
+  "has_blocked_scope": false
+}

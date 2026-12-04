@@ -1,15 +1,15 @@
 {
-  "started": "2026-11-16T12:57:09.346034+00:00",
+  "started": "2026-12-04T02:55:59.566584+00:00",
   "dependency_evidence_reused": false,
   "business_changes": false,
-  "git_head": "01f47cc5cd1a440b547e8abbf53bddedf11277b2",
+  "git_head": "378ba4678e2a5c60722ea9c8b4581da8238b66df",
   "tools": {
-    "scripts/security_precheck.py": "d7c264c4c6009e4a6ce3f19e9ba112b9cdf897ee5f4ac82ee2dc0393e64ed06c",
-    "scripts/secret_scan.py": "f69af628c2b8408201a2775bea276a20d10a81f463e60e1da0a8c3ba97bcd618",
-    "apitest/probe_security_precheck.py": "3f14a13312707b886ca185a8542a0b3f0edcabcedcb99342b12fc82a19fed9a8"
+    "scripts/security_precheck.py": "a11de8d8746d1593ced4719b7cf28155492d130757ca695da31afa8788e4d2a9",
+    "scripts/secret_scan.py": "977417583f7c01a8b5b723bf996243101a2d12de4a9353ea379f6379151840f1",
+    "apitest/probe_security_precheck.py": "026e2a553eea0cee5a81738a34854464153c45cf7d4598a9c41417a04369d794"
   },
   "probe_exit": 0,
-  "finished": "2026-11-16T12:57:41.261026+00:00",
+  "finished": "2026-12-04T02:56:32.849014+00:00",
   "source_unchanged": true,
   "secret_leak_detected": false,
   "secret_scope_complete": true,

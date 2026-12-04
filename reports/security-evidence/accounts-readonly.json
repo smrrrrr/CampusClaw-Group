@@ -2,7 +2,7 @@
   "mode": "SQLite mode=ro; no passwords or hashes queried",
   "identities": [
     {
-      "identifier": "<demo-student-1>",
+      "identifier": "20260001",
       "role": "student",
       "class_id": 101,
       "subject": null,
@@ -10,7 +10,7 @@
       "must_change_password": 0
     },
     {
-      "identifier": "<demo-student-2>",
+      "identifier": "20260002",
       "role": "student",
       "class_id": 102,
       "subject": null,
@@ -18,7 +18,7 @@
       "must_change_password": 0
     },
     {
-      "identifier": "<demo-teacher-1>",
+      "identifier": "TEA001",
       "role": "teacher",
       "class_id": null,
       "subject": "math",
@@ -26,7 +26,7 @@
       "must_change_password": 0
     },
     {
-      "identifier": "<demo-teacher-2>",
+      "identifier": "TEA002",
       "role": "teacher",
       "class_id": null,
       "subject": "physics",
@@ -34,5 +34,5 @@
       "must_change_password": 0
     }
   ],
-  "db_path": "<local-path>"
+  "db_path": "C:\\Users\\17424\\Desktop\\campusclaw-10\\data\\current\\campusclaw.db"
 }
