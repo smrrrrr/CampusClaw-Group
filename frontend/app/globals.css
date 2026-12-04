@@ -373,11 +373,16 @@ body {
 .agent-page-title { gap: 20px; align-items: center !important; }
 .agent-class-select { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
 .agent-class-select label { font-size: 13px; color: var(--ink-2); }
-.agent-config-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.agent-config-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 .agent-config-grid .panel + .panel { margin-top: 0; }
-.agent-config-panel { min-width: 0; padding: 18px; }
+.agent-config-panel { min-width: 0; padding: 18px; height: 640px; box-sizing: border-box; display: flex; flex-direction: column; }
+.agent-config-panel > .agent-panel-heading { flex-shrink: 0; }
+.agent-prompt-panel > .field { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.agent-prompt-panel .field label, .agent-prompt-panel .field .hint { flex-shrink: 0; }
+.agent-prompt-panel .field #agent-prompt { flex: 1; height: auto; min-height: 180px; resize: none; }
+.agent-skill-scroll { flex: 1; min-height: 0; overflow-y: auto; scrollbar-gutter: stable; padding-right: 8px; }
 .agent-panel-heading { margin: 0 0 16px; padding-left: 10px; border-left: 4px solid var(--brand); font-size: 15px; color: var(--ink); }
-.agent-config-panel .field textarea { min-height: 420px; resize: vertical; }
+.agent-config-panel .field textarea { min-height: 140px; height: 180px; resize: vertical; }
 .agent-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
 .agent-skill-card { margin-bottom: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 11px; background: #fafbfc; }
 .agent-skill-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -395,14 +400,16 @@ body {
 .agent-add-button { width: 100%; margin: 2px 0 20px; padding: 12px; border: 1px dashed #cbd3dd; border-radius: 9px; background: #fff; color: var(--brand); font-weight: 600; cursor: pointer; }
 .agent-knowledge-heading { margin-top: 6px; }
 .agent-reference-materials .hint { margin-bottom: 12px; }
-.agent-mcp-panel { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: start; }
+.agent-mcp-panel { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; min-width: 0; }
+.agent-mcp-panel > :first-child, .agent-mcp-panel > .error, .agent-mcp-panel > .success { grid-column: 1 / -1; }
+.agent-mcp-panel > * { min-width: 0; }
 .agent-mcp-panel .agent-panel-heading { margin-bottom: 6px; }
 .agent-mcp-panel p { color: var(--ink-2); font-size: 12px; }
 .agent-mcp-card { padding: 12px; border: 1px solid var(--line); border-radius: 9px; font-size: 13px; }
-.agent-mcp-card:nth-of-type(2) { grid-column: 1; }
-.agent-mcp-card:nth-of-type(3) { grid-column: 2; grid-row: 2; }
-.agent-mcp-card span { float: right; color: var(--ink-3); font-size: 11px; }
-.agent-preview-message, .agent-integration-note { grid-column: 1 / -1; margin: 0; }
+.agent-mcp-card span { color: var(--ink-2); font-size: 12px; }
+.agent-mcp-card button { flex-shrink: 0; }
+.agent-mcp-card > div > span { display: flex; flex-wrap: wrap; gap: 8px; }
+.agent-integration-note { grid-column: 1 / -1; margin: 0; }
 .app-sidebar .footer { margin-top: auto; padding: 16px 20px; font-size: 11px; color: var(--ink-3); }
 
 /* 主区域 + 顶栏 */
@@ -690,16 +697,42 @@ html:has(.student-materials-page) { scrollbar-gutter: stable; }
 @media(max-width:1000px) { .research-columns { grid-template-columns: 1fr; } .research-document { padding: 20px; } }
 
 /* ===== MCP 工具集成与技能（add-mcp-tool-integration）===== */
-.agent-mcp-form { display: grid; gap: 10px; margin: 14px 0; padding: 14px; border: 1px dashed var(--line); border-radius: 10px; }
-.agent-mcp-form .field { margin: 0; }
-.agent-mcp-list { display: grid; gap: 12px; margin-top: 12px; }
+.agent-mcp-form { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1.4fr) auto; gap: 12px; align-items: end; margin: 0; padding: 16px; border: 1px solid var(--line); border-radius: 10px; }
+.agent-mcp-form .field { margin: 0; min-width: 0; }
+.agent-mcp-form input { min-width: 0; width: 100%; box-sizing: border-box; }
+.agent-mcp-list { display: grid; gap: 12px; margin-top: 0; }
 .agent-mcp-tools { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); display: grid; gap: 10px; }
 .agent-mcp-tool strong { font-size: 13px; color: var(--accent); }
 .agent-mcp-tool p { margin: 4px 0; font-size: 12px; }
 .agent-tool-schema { background: #f6f8fa; border: 1px solid var(--line); border-radius: 6px; padding: 8px; font-size: 11px; overflow: auto; max-height: 180px; }
-.agent-mcp-calls { margin-top: 16px; }
-.agent-mcp-calls table { width: 100%; border-collapse: collapse; font-size: 12px; }
-.agent-mcp-calls th, .agent-mcp-calls td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; }
+.agent-mcp-calls { margin-top: 0; min-width: 0; }
+.agent-mcp-calls table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 12px; }
+.agent-mcp-calls th, .agent-mcp-calls td { border-bottom: 1px solid var(--line); padding: 10px 8px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.agent-mcp-calls th { white-space: nowrap; }
+.mcp-time-column { width: 22%; }
+.mcp-tool-column { width: 25%; }
+.mcp-status-column { width: 64px; }
+.mcp-call-status.success, .mcp-call-status.error { display: inline-block; margin: 0; padding: 2px 6px; border-radius: 6px; font-size: 12px; white-space: nowrap; }
+.mcp-call-detail summary { color: var(--brand); cursor: pointer; white-space: nowrap; }
+.mcp-call-content { max-height: 160px; overflow: auto; padding-top: 8px; }
+.mcp-call-detail .markdown-body { font-size: 12px !important; }
+.mcp-call-detail .markdown-body > :first-child { margin-top: 0; }
+.mcp-call-detail .markdown-body > :last-child { margin-bottom: 0; }
+.agent-mcp-tools, .agent-mcp-tool { min-width: 0; overflow-wrap: anywhere; }
+.agent-tool-tag { max-width: 100%; overflow-wrap: anywhere; }
+@media (max-width: 1100px) {
+  .agent-config-grid { grid-template-columns: minmax(0, 1fr); }
+  .agent-config-panel { height: auto; }
+  .agent-prompt-panel .field #agent-prompt { flex: auto; height: 280px; }
+  .agent-skill-scroll { flex: auto; max-height: 560px; }
+  .agent-mcp-panel { grid-template-columns: minmax(0, 1fr); }
+  .agent-mcp-form { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .agent-page-title { flex-wrap: wrap; }
+  .agent-mcp-form { grid-template-columns: minmax(0, 1fr); }
+  .agent-skill-top { flex-wrap: wrap; }
+}
 .agent-skill-list { display: grid; gap: 10px; margin: 12px 0; }
 .student-tool-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
 .student-tool-skill { font-size: 12px; font-weight: 700; color: var(--accent); }

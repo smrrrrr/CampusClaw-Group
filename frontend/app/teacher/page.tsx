@@ -8,6 +8,7 @@ import { AppShell } from "@/components/app-layout";
 import { findTeacherNavItem, useTeacherNavigation, SUBJECT_NAMES } from "@/components/teacher-navigation";
 import { ClassSelector } from "@/components/class-selector";
 import MarkdownAnswer from "@/components/markdown-answer";
+import { normalizeBackslashMath } from "@/lib/markdown-math";
 import { LogoutButton } from "@/components/logout-button";
 import { formatGradeReceipt, formatGradingAttempts, syncSubmissionCount } from "@/lib/grading-feedback";
 import { api, ApiError, type AgentConfigDTO, type McpServerDTO, type McpToolDTO, type McpToolCallDTO, type SkillDTO, type ClassAnalyticsDTO, type HomeworkSubmissionDTO } from "@/lib/api";
@@ -322,8 +323,6 @@ function TeacherHome() {
   const [cfgSaving, setCfgSaving] = useState(false);
   const [cfgMsg, setCfgMsg] = useState("");
   const [cfgError, setCfgError] = useState("");
-  const [agentSkills, setAgentSkills] = useState({ tutor: true, homework: true, mistakeExplain: true });
-  const [agentPreviewMsg, setAgentPreviewMsg] = useState("");
   const defaultPromptRef = useRef("");
 
   // MCP 服务器管理
@@ -694,7 +693,7 @@ function TeacherHome() {
                 <div className="agent-class-select"><label>配置班级</label><ClassSelector value={nav.teachingClassId} onChange={(id) => nav.selectTeachingClass(id, "agent")} /></div>
               </div>
               <div className="agent-config-grid">
-                <section className="panel agent-config-panel">
+                <section className="panel agent-config-panel agent-prompt-panel">
                   <h3 className="agent-panel-heading">提示词（总说明）</h3>
                   {cfgError && <div className="error">{cfgError}</div>}
                   {cfgMsg && <div className="success">{cfgMsg}</div>}
@@ -710,16 +709,15 @@ function TeacherHome() {
                     </div>
                   </>}
                 </section>
-                <section className="panel agent-config-panel">
+                <section className="panel agent-config-panel agent-skills-panel">
                   <h3 className="agent-panel-heading">AI 技能</h3>
-                  {([
-                    ["tutor", "解题引导", "学生就题目提问后，追问思路、引用知识库，默认不直接给最终答案。", "知识库检索"],
-                    ["homework", "作业批改", "学生提交作业以后给出分数、评语与依据，教师可以改分。", "作业读取 · 知识库检索"],
-                    ["mistakeExplain", "错题讲解", "学生查看判错的题目时按错因讲解，默认不直接给最终答案。", "作业读取 · 知识库检索"],
-                  ] as const).map(([key, title, description, tools]) => <div className="agent-skill-card" key={key}>
-                    <div className="agent-skill-top"><strong>{title} <span className="agent-required">必做</span></strong><label className="agent-toggle" aria-label={`切换${title}`}><input type="checkbox" checked={key === "tutor" ? cfgTutor : agentSkills[key]} onChange={(e) => { if (key === "tutor") setCfgTutor(e.target.checked); setAgentSkills({ ...agentSkills, [key]: e.target.checked }); setAgentPreviewMsg("技能开关当前为界面预览；解题引导保存提示词时一并生效。"); }} /><span /></label></div>
-                    <p>{description}</p><span className="agent-tool-tag">⌁ {tools}</span>
-                  </div>)}
+                  <div className="agent-skill-scroll">
+                  <div className="agent-skill-card">
+                    <div className="agent-skill-top"><strong>解题引导</strong><label className="agent-toggle" aria-label="切换解题引导"><input type="checkbox" checked={cfgTutor} onChange={(e) => setCfgTutor(e.target.checked)} /><span /></label></div>
+                    <p>学生就题目提问后，追问思路、引用知识库，默认不直接给最终答案。</p>
+                    <span className="agent-tool-tag">知识库检索</span>
+                    <p>切换后点击左侧“保存提示词”生效。</p>
+                  </div>
                   {skillError && <div className="error" role="alert">{skillError}</div>}
                   {skillMsg && <div className="success" role="status">{skillMsg}</div>}
                   <div className="agent-skill-list">
@@ -751,6 +749,7 @@ function TeacherHome() {
                     <p className="hint">仅使用学生可见版本，教研组中的教师原稿不会直接用于学生问答。</p>
                     {nav.teachingClassId !== null ? <Link className="btn-pill ghost sm" href={nav.materialHref(nav.teachingClassId, "teaching")}>查看本班资料</Link> : <p className="hint">请先选择任教班级，再查看参考资料。</p>}
                   </section>
+                  </div>
                 </section>
                 <section className="panel agent-mcp-panel"><div><h3 className="agent-panel-heading">MCP 服务器（Model Context Protocol）</h3><p>登记服务器、连接并发现工具，令牌只保存在服务端。</p></div>
                   {mcpError && <div className="error" role="alert">{mcpError}</div>}
@@ -787,13 +786,17 @@ function TeacherHome() {
                   </div>
                   <div className="agent-mcp-calls">
                     <h4 className="agent-panel-heading">最近调用记录</h4>
-                    {toolCalls.length === 0 ? <p className="hint">暂无调用记录。</p> : <table><thead><tr><th>时间</th><th>工具</th><th>状态</th><th>说明</th></tr></thead>
-                      <tbody>{toolCalls.slice(0, 10).map((c) => <tr key={c.id}><td>{new Date(c.created_at.endsWith("Z") ? c.created_at : `${c.created_at}Z`).toLocaleString("zh-CN")}</td><td>{c.tool_ref}</td><td>{c.status === "ok" ? "成功" : c.status === "denied" ? "被拒" : "错误"}</td><td>{c.detail ?? "—"}</td></tr>)}</tbody>
+                    {toolCalls.length === 0 ? <p className="hint">暂无调用记录。</p> : <table><colgroup><col className="mcp-time-column" /><col className="mcp-tool-column" /><col className="mcp-status-column" /><col /></colgroup><thead><tr><th>时间</th><th>工具</th><th>状态</th><th>说明</th></tr></thead>
+                      <tbody>{toolCalls.slice(0, 10).map((c) => <tr key={c.id}>
+                        <td>{new Date(c.created_at.endsWith("Z") ? c.created_at : `${c.created_at}Z`).toLocaleString("zh-CN")}</td>
+                        <td>{c.tool_ref}</td>
+                        <td><span className={`mcp-call-status ${c.status === "ok" ? "success" : "error"}`}>{c.status === "ok" ? "成功" : c.status === "denied" ? "被拒" : "错误"}</span></td>
+                        <td>{c.detail ? <details className="mcp-call-detail"><summary>查看摘要</summary><div className="mcp-call-content"><MarkdownAnswer text={normalizeBackslashMath(c.detail)} allowImages={false} /></div></details> : "—"}</td>
+                      </tr>)}</tbody>
                     </table>}
                   </div>
                 </section>
-                {agentPreviewMsg && <p className="hint agent-preview-message" role="status">{agentPreviewMsg}</p>}
-                <p className="hint agent-integration-note">提示词按班级、学科及教师独立保存；解题引导开启时使用固定引导框架。技能与 MCP 服务器为真实配置；作业批改与错题讲解开关仍为界面预览。</p>
+                <p className="hint agent-integration-note">提示词按班级、学科及教师独立保存；解题引导开启时使用固定引导框架。</p>
               </div>
             </>
           ) : view === "audit" ? (
