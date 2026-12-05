@@ -58,7 +58,7 @@ def main() -> int:
         db.flush()
         db.add(HomeworkSubmission(class_id=201, student_id=student.id, homework_id=homework.id,
                                   answer_text="1+1=2", submitted_at=datetime(2026, 11, 14, 8, 0, 0),
-                                  status="submitted"))
+                                  status="pending"))
         db.add_all([
             Material(class_id=201, uploader_id=teacher.id, filename="一班讲义.md",
                      file_path="201/lesson.md", file_type="text/markdown", file_size=10, is_indexed=False),

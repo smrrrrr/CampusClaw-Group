@@ -1,0 +1,324 @@
+{
+  "started": "2026-12-05T04:14:56.294546+00:00",
+  "finished": "2026-12-05T04:20:34.439093+00:00",
+  "git_head": "dce73cc3e0bc33657267520c1272e3ce7efe4401",
+  "steps": [
+    {
+      "name": "openspec-validate",
+      "status": "PASS",
+      "seconds": 12.07,
+      "exit": 0,
+      "finished": "2026-12-05T04:15:08.456578+00:00"
+    },
+    {
+      "name": "layering",
+      "status": "PASS",
+      "seconds": 0.85,
+      "exit": 0,
+      "finished": "2026-12-05T04:15:09.303768+00:00"
+    },
+    {
+      "name": "secret-scan",
+      "status": "PASS",
+      "seconds": 65.12,
+      "exit": 0,
+      "finished": "2026-12-05T04:16:14.424953+00:00"
+    },
+    {
+      "name": "fe-typecheck",
+      "status": "PASS",
+      "seconds": 7.05,
+      "exit": 0,
+      "finished": "2026-12-05T04:16:21.479062+00:00"
+    },
+    {
+      "name": "check_analytics",
+      "status": "PASS",
+      "seconds": 17.65,
+      "exit": 0,
+      "finished": "2026-12-05T04:16:39.126837+00:00"
+    },
+    {
+      "name": "check_analytics_units",
+      "status": "PASS",
+      "seconds": 4.61,
+      "exit": 0,
+      "finished": "2026-12-05T04:16:43.736187+00:00"
+    },
+    {
+      "name": "check_apitest_harness",
+      "status": "PASS",
+      "seconds": 8.16,
+      "exit": 0,
+      "finished": "2026-12-05T04:16:51.893468+00:00"
+    },
+    {
+      "name": "check_assignment_history",
+      "status": "PASS",
+      "seconds": 18.51,
+      "exit": 0,
+      "finished": "2026-12-05T04:17:10.402769+00:00"
+    },
+    {
+      "name": "check_async_grading",
+      "status": "PASS",
+      "seconds": 9.74,
+      "exit": 0,
+      "finished": "2026-12-05T04:17:20.146920+00:00"
+    },
+    {
+      "name": "check_audit_field_bounds",
+      "status": "PASS",
+      "seconds": 3.96,
+      "exit": 0,
+      "finished": "2026-12-05T04:17:24.111851+00:00"
+    },
+    {
+      "name": "check_baseline",
+      "status": "PASS",
+      "seconds": 18.87,
+      "exit": 0,
+      "finished": "2026-12-05T04:17:42.979025+00:00"
+    },
+    {
+      "name": "check_formula_retrieval",
+      "status": "PASS",
+      "seconds": 6.15,
+      "exit": 0,
+      "finished": "2026-12-05T04:17:49.127032+00:00"
+    },
+    {
+      "name": "check_frontend_image_safety",
+      "status": "PASS",
+      "seconds": 1.25,
+      "exit": 0,
+      "finished": "2026-12-05T04:17:50.378162+00:00"
+    },
+    {
+      "name": "check_homework",
+      "status": "PASS",
+      "seconds": 8.77,
+      "exit": 0,
+      "finished": "2026-12-05T04:17:59.143380+00:00"
+    },
+    {
+      "name": "check_injection",
+      "status": "PASS",
+      "seconds": 6.25,
+      "exit": 0,
+      "finished": "2026-12-05T04:18:05.393708+00:00"
+    },
+    {
+      "name": "check_lesson10_fixture",
+      "status": "PASS",
+      "seconds": 3.15,
+      "exit": 0,
+      "finished": "2026-12-05T04:18:08.545753+00:00"
+    },
+    {
+      "name": "check_lesson10_ops",
+      "status": "PASS",
+      "seconds": 3.45,
+      "exit": 0,
+      "finished": "2026-12-05T04:18:11.992483+00:00"
+    },
+    {
+      "name": "check_lesson10_p0_scenarios",
+      "status": "PASS",
+      "seconds": 2.91,
+      "exit": 0,
+      "finished": "2026-12-05T04:18:14.900707+00:00"
+    },
+    {
+      "name": "check_lesson10_review",
+      "status": "PASS",
+      "seconds": 22.36,
+      "exit": 0,
+      "finished": "2026-12-05T04:18:37.259474+00:00"
+    },
+    {
+      "name": "check_lesson10_scenario_gaps",
+      "status": "PASS",
+      "seconds": 6.03,
+      "exit": 0,
+      "finished": "2026-12-05T04:18:43.288719+00:00"
+    },
+    {
+      "name": "check_lesson10_scenarios",
+      "status": "PASS",
+      "seconds": 3.37,
+      "exit": 0,
+      "finished": "2026-12-05T04:18:46.660787+00:00"
+    },
+    {
+      "name": "check_lesson10_skills",
+      "status": "PASS",
+      "seconds": 4.28,
+      "exit": 0,
+      "finished": "2026-12-05T04:18:50.939984+00:00"
+    },
+    {
+      "name": "check_lesson_prep",
+      "status": "PASS",
+      "seconds": 13.99,
+      "exit": 0,
+      "finished": "2026-12-05T04:19:04.930108+00:00"
+    },
+    {
+      "name": "check_lessons_2_5",
+      "status": "PASS",
+      "seconds": 24.08,
+      "exit": 0,
+      "finished": "2026-12-05T04:19:29.006347+00:00"
+    },
+    {
+      "name": "check_mcp_server",
+      "status": "PASS",
+      "seconds": 2.42,
+      "exit": 0,
+      "finished": "2026-12-05T04:19:31.425920+00:00"
+    },
+    {
+      "name": "check_mcp_tools",
+      "status": "PASS",
+      "seconds": 7.79,
+      "exit": 0,
+      "finished": "2026-12-05T04:19:39.215333+00:00"
+    },
+    {
+      "name": "check_mistake",
+      "status": "PASS",
+      "seconds": 4.5,
+      "exit": 0,
+      "finished": "2026-12-05T04:19:43.715590+00:00"
+    },
+    {
+      "name": "check_model_json",
+      "status": "PASS",
+      "seconds": 0.19,
+      "exit": 0,
+      "finished": "2026-12-05T04:19:43.907845+00:00"
+    },
+    {
+      "name": "check_os_vuln_gate",
+      "status": "PASS",
+      "seconds": 5.0,
+      "exit": 0,
+      "finished": "2026-12-05T04:19:48.904641+00:00"
+    },
+    {
+      "name": "check_question_bank",
+      "status": "PASS",
+      "seconds": 8.19,
+      "exit": 0,
+      "finished": "2026-12-05T04:19:57.097899+00:00"
+    },
+    {
+      "name": "check_quiz_homework",
+      "status": "PASS",
+      "seconds": 7.35,
+      "exit": 0,
+      "finished": "2026-12-05T04:20:04.450954+00:00"
+    },
+    {
+      "name": "check_research_materials",
+      "status": "PASS",
+      "seconds": 7.39,
+      "exit": 0,
+      "finished": "2026-12-05T04:20:11.845318+00:00"
+    },
+    {
+      "name": "check_security_gate",
+      "status": "PASS",
+      "seconds": 3.68,
+      "exit": 0,
+      "finished": "2026-12-05T04:20:15.527808+00:00"
+    },
+    {
+      "name": "check_security_review",
+      "status": "PASS",
+      "seconds": 7.52,
+      "exit": 0,
+      "finished": "2026-12-05T04:20:23.050845+00:00"
+    },
+    {
+      "name": "check_sqlite_storage",
+      "status": "PASS",
+      "seconds": 4.24,
+      "exit": 0,
+      "finished": "2026-12-05T04:20:27.295335+00:00"
+    },
+    {
+      "name": "check_assignment_history_ui",
+      "status": "PASS",
+      "seconds": 0.32,
+      "exit": 0,
+      "finished": "2026-12-05T04:20:27.612166+00:00"
+    },
+    {
+      "name": "check_grading_feedback",
+      "status": "PASS",
+      "seconds": 0.36,
+      "exit": 0,
+      "finished": "2026-12-05T04:20:27.974549+00:00"
+    },
+    {
+      "name": "check_markdown_blanks",
+      "status": "PASS",
+      "seconds": 0.3,
+      "exit": 0,
+      "finished": "2026-12-05T04:20:28.278942+00:00"
+    },
+    {
+      "name": "check_markdown_images",
+      "status": "PASS",
+      "seconds": 1.01,
+      "exit": 0,
+      "finished": "2026-12-05T04:20:29.290614+00:00"
+    },
+    {
+      "name": "check_mistake_explanation_rendering",
+      "status": "PASS",
+      "seconds": 1.33,
+      "exit": 0,
+      "finished": "2026-12-05T04:20:30.617691+00:00"
+    },
+    {
+      "name": "check_question_rendering",
+      "status": "PASS",
+      "seconds": 1.18,
+      "exit": 0,
+      "finished": "2026-12-05T04:20:31.799173+00:00"
+    },
+    {
+      "name": "check_recent_history",
+      "status": "PASS",
+      "seconds": 0.37,
+      "exit": 0,
+      "finished": "2026-12-05T04:20:32.164832+00:00"
+    },
+    {
+      "name": "check_route_guard",
+      "status": "PASS",
+      "seconds": 0.42,
+      "exit": 0,
+      "finished": "2026-12-05T04:20:32.588231+00:00"
+    },
+    {
+      "name": "check_security_review_rendering",
+      "status": "PASS",
+      "seconds": 1.16,
+      "exit": 0,
+      "finished": "2026-12-05T04:20:33.751580+00:00"
+    },
+    {
+      "name": "check_teacher_navigation",
+      "status": "PASS",
+      "seconds": 0.69,
+      "exit": 0,
+      "finished": "2026-12-05T04:20:34.439093+00:00"
+    }
+  ],
+  "exit": 0,
+  "failed": []
+}
