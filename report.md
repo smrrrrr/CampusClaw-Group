@@ -1,50 +1,88 @@
-# CampusClaw 课程交付总报告
+# 项目报告 · CampusClaw
 
-本文件只写结论与索引，不复制日志与原始输出；全部证据在 `reports/`。
+- 项目：CampusClaw——面向中学教师与学生的 AI 教学平台（备课、命题、作业批改与答疑一体化系统）
 
-- 当前交付提交：分支 `deps/upgrade-a-b` 最新提交（含第10课收口与场景逐条复核改动；具体 SHA 以 `git log -1` 为准）
-- 最近更新：2026-11-16（UTC）
+- 成员与分工：
+  - 师梦茹：项目骨架与第10课交付主线——初始提交（智能备课+学生助手）、智能命题发布为作业+异步 AI 初批；合并 PR #3（Next.js 15 升级与 JWT 迁移）、PR #5（镜像漏洞门禁）、PR #8（演示复验与高风险三查归档）、PR #9（演示打磨与安全补丁）；提交集中在 `frontend/`、`openspec/`、`README.md`；演示视频录制
+  - 彭怀金：后端能力、测试验证与 CI/部署——MCP 工具集成、智能命题上线、第7课工程基线（健康检查/JSON 日志/配置校验/一键门禁）；第9课安全修复交叉评审 `reports/review-03.md`；提交集中在 `reports/`、`scripts/`、`.github/`、`deploy/`、`mcp-server/`；项目汇报
+  - 杜敏：作业/学情功能与第9课安全修复——作业批改、学习诊断、错题本；`fix/security-lesson09-DuLaolaoDu` 的 SEC-02/05/06/07/08 修复与测试；对等评审 PR #1；第10课交付人工 peer review（`reports/review-04.md`）；提交集中在 `backend/`、`apitest/`；报告撰写
+- 交叉评审轮换（三次）：① 师梦茹提交 PR、杜敏评审（对等评审 PR #1）；② 杜敏提交分支 `fix/security-lesson09-DuLaolaoDu`（未开 PR）、彭怀金评审（`reports/review-03.md`，署名 phj）；③ 第10课主干交付（彭怀金、师梦茹）、杜敏评审（`reports/review-04.md`，杜敏本人换目录执行四步演示）
 
-## 一、总体结论
+- 仓库地址：https://github.com/smrrrrr/CampusClaw-Group
 
-| 课程 | 结论 | 详细记录 |
+- 演示视频下载地址：https://disk.pku.edu.cn/link/AA96B82A3D05E340508A3BB03A0CF43E10
+文件名：CampusClaw小组项目录制视频.mp4
+有效期限：永久有效
+
+- 使用的 Harness：claude、codex、trea
+
+- 支撑记录目录：`reports/`（评审记录、三查记录、压测记录）
+
+- 提交日期：2026-12-05
+
+## 1 一句话介绍
+
+CampusClaw 面向中学教师与学生，解决大班作业批改与答疑跟不上教学进度的问题：教师导入教研资料生成教案、讲义并出题组卷，学生提交作业后由系统在后台完成 AI 初批并给出可核对出处的反馈，教师只做复核与改分，各班级的资料与提交互不可见。
+
+## 2 AI 写了什么
+
+本组全部代码、规约与文档均由 AI 生成（本课程默认做法）。代码与规约之外的 AI 产出逐项如下：
+
+- 规则文件：`AGENTS.md` 全文（含第10课七类核查责任表），经 `CLAUDE.md`（`@AGENTS.md`）与 `.cursor/rules/campusclaw.mdc` 同源加载；`docs/standards/` 八份工程规范（01 产品设计～08 评审与完成定义）
+- 规约：`openspec/specs/**` 现行主规约，`openspec/changes/**` 各变更的 proposal / design / spec / tasks / 验收记录
+- 接口用例：`apitest/cases/`（跨班 404 反例、越权 403 反例、SQL 注入与 XSS 反例、登录用例）+ `apitest/check_*.py` 各能力回归脚本
+- 评审记录：`reports/review-01.md`～`review-04.md`、`reports/review-async-grading.md`
+- 高风险三查记录：`reports/risk-concurrency.md`（并发）、`risk-transaction.md`（事务）、`risk-authz.md`（权限）
+- 压测脚本与报告：`apitest/load/lesson10.py`、`apitest/load/lesson10.js`（k6）、`scripts/lesson10_api_bench.py`；报告 `reports/bench.md`
+- 验证命令编排：`Makefile` 的 `make check`、`make check-security`，实现 `scripts/check.py`、`scripts/security_precheck.py`、`scripts/secret_scan.py`、`scripts/trivy_os_gate.py`
+- README：根目录 `README.md`、`DEPLOYMENT.md`
+
+七类核查清单位于 `AGENTS.md` 第10课节（细节见 `docs/standards/`），每类的核查问题与检查手段：
+
+| 类 | 核查问题 | 检查手段 |
 | --- | --- | --- |
-| 第9课 安全修复 | 交叉评审完成；评审发现已修复并归档 | [评审](reports/review-03.md)、[安全证据](reports/security-evidence/) |
-| 第10课 测试交付与运行验证 | 既有验证见历史记录；Next 15 升级本地双门禁绿、远端 `check`/`security`/`images` 三 job 全绿（OS 层 HIGH 走书面例外，CRITICAL 零）；真人、required checks 与线上环节未完成 | [总览](reports/lesson10-delivery.md)、[演示清单](reports/demo-checklist.md) |
+| 接口入口 | 角色/参数/状态码与 Scenario | 脚本 接口用例 + 跨班/未登录反例 |
+| 业务逻辑 | 状态/幂等/终评优先 | AI 自审 对照场景 + 脚本 场景用例与 mutation |
+| 数据库 | 索引/短事务/扩迁缩 | 脚本 迁移两次、EXPLAIN、数据指纹 |
+| 公共函数 | 复用与反向依赖 | 脚本 分层检查 + 相关单元检查 |
+| 错误处理 | 中文脱敏/不假成功 | 脚本 故障注入、SSE 终止/降级断言 |
+| 安全 | 身份来源/密钥/归属 | 脚本 `make check-security` + 反例用例 |
+| 性能 | 归因/指标单位/冷热策略 | 脚本 压测 + 阈值门禁 |
 
-第10课 Next 15 升级验证（2026-11-16 UTC，`next@15.5.28`，分支 `deps/upgrade-a-b`，PR #3）：本地 `make check` **43/43 PASS，exit 0**（含新增 `check_os_vuln_gate` 与 `check_audit_field_bounds`）；`make check-security` 在将本地库只读副本放到 `data/current/` 后 **PASS，exit 0**（npm `critical=0/high=0/low=4` 已登记、`unregistered_vulns=[]`、backend/mcp 各 0 漏洞包），未改门禁判据或注入账号；`openspec validate --all --strict` **39/39**。远端 run `43877256576`：`check` pass、`security` pass（workflow 内写入临时库四个演示身份后转绿）、`images` 已修好流程并处置系统层漏洞（`trivy-action` 上游连续删 tag，最终按 commit 固定到 `v0.36.0`；补构建前一次性 `.env`；backend 与 mcp-server 运行层加 `apt-get upgrade` 修掉有补丁的 zlib1g 两条 CVE；无修复版本的 11 个 CVE 登记书面例外，复查日期 2026-12-15）。run `43885117587`（HEAD `3074cae`）三 job 全绿：backend 47、mcp-tools 47、frontend 0 条 HIGH，CRITICAL 0，门禁由 `scripts/trivy_os_gate.py` 判定（CRITICAL 一票否决，HIGH 未登记或例外过期即失败）。旧 Next 14.2.15 的 critical 适用性论证已由升级替代，见 [next-risk-applicability.md](reports/next-risk-applicability.md)。本轮隔离安装/构建与前端镜像 `.py=0` 通过；HTTP 冒烟 26/29；headless Chrome 在独立栈完成登录、首次改密、刷新恢复、切班与登出 6/6 页面检查，Markdown/KaTeX 预览、学生篡改 `class_id` 返回 403 均通过。**变更清单 14/14 已按本轮实测勾选**；学生按 ID 读取他班材料为防枚举 404（`materials.py` 注释明示，规约未规定 by-ID 状态码）。另补一个附带变更 `2026-11-16-harden-audit-field-bounds`（9/9）：核对第9课历史变更时发现 4.6「日志字段转义与截断」是真缺口——`write_audit_log` 直接赋值、无长度上限，而 SQLite 不校验 `String(N)` 会静默落库超长值；现按 `AuditLog` 列宽在入口统一清洗（控制字符换空格、超长截断、`None` 原样返回），24 条回归断言纳入门禁。实际证据见 [升级批次](reports/lesson-10/20261116T124118Z-next15/README.md) 与 [浏览器/门禁批次](reports/lesson-10/20261116T215000Z-browser/README.md)；交接数据包 `handover-packs/2026-11-16-next15.zip`（含库、`.env`、上传材料与交接说明，**仓库外私下传递**）。
+## 3 审核记录
 
-以下为升级前既有第10课记录，历史远端结果未在本轮刷新：backend、mcp-tools、frontend 三镜像均已达成 0 源码（`.py = 0`，OCI revision 可反查提交），并以当前提交重建七服务栈复验；当前提交经空目录独立项目/端口启动成功，本机 registry push/pull digest 与临时库备份/上一 tag 回滚演练通过（均不代表远端或换机）；远端 Draft PR #3 的 run `43826707775` 已实跑：`check` 通过、`security` RED、`images` 跳过，不构成受控绿版本；隔离环境真实 RabbitMQ 异步复现 15 项 PASS；在线用例在 compose 网络内 **24 passed / 1 skipped / 0 failed**（唯一跳过为无模型 Key 时的工具审计）；检索热点优化后瓶颈档（并发 10）P95 **−23.8%**（并发 3 P95 +7.6%）。场景矩阵 505 条已逐条判定：人工复核确认 185、部分覆盖 22、断言名候选 77、人工语义别名 106、关键词别名 89、N/A 23（附理由）、已知缺口 3；待补断言 0、弱候选 0、仅文件级 0。在此状态下不宣称交付完成。
+五份评审均放 `reports/`：前四份由 AI 自审或脚本门禁发现，第 5 份为组员师梦茹的人工交叉评审；无人工代填：
 
-## 二、第10课证据索引
+| # | 用什么手段查 | 查了什么 | 怎么判的 | 结果 |
+| --- | --- | --- | --- | --- |
+| 1 | AI 自审 + 脚本 `scripts/security_precheck.py`、`apitest/probe_security_precheck.py` | 第9课 SEC-01~08：跨班隔离、密钥扫描、依赖、审计字段、工具授权 | 课程 SEC 编号对应路径通过、密钥 0 泄漏、依赖全登记 | SEC-06/07 红项、SEC-05 不完整；27 组 PASS、安全专项退出 1。记录 `reports/review-01.md` |
+| 2 | 脚本门禁 `scripts/check.py`、安全探针、注入实验、密钥依赖 | 修复后的全量回归与安全探针 | 门禁全绿、退出码 0 | 28/28 PASS、26 通过 0 红项、注入 4/4、密钥依赖 PASS。记录 `reports/review-02.md` |
+| 3 | AI 代理独立交叉评审：全新 clone + Docker 七服务 + 数据包，跑门禁 + 手动四步复现 | SEC-02 跨班 404、SEC-03/04 写入角色、CSRF 三条路径、审计授权、SEC-07 字段、SEC-08 工具鉴权 | 门禁全绿 + 手动复现四件事 | 门禁全绿（28/28、26/26、9/9），但手动复现发现 `run_tool_loop` 引用未定义 `ctx` 致 NameError、工具发现不保存 `writable` 致授权整体绕过、npm 例外校验分支永不执行；结论 `needs-attention` 不应合并。记录 `reports/review-03.md` |
+| 4 | 实施者自检：故障注入、唯一约束检查、故意改坏（mutation）、实际进程实验 | 异步初批的并发/事务/幂等/死信/页面 | 回滚无半份任务、唯一任务、已完成不被覆盖、mutation 必红 | 离线 57/57、真实队列 14/14。记录 `reports/review-async-grading.md` |
+| 5 | 人工交叉评审：杜敏在全新目录 clone + Docker 七服务，独立走四步演示 + 核对审计七列 | 登录取令牌、下发初批 202 与幂等、轮询 pending→succeeded、跨班 404、审计落库 | 返回码与判据一致；如实记录 2 项演示前待修/注意项（fixture 状态陈旧、网关地址需启用），均不阻塞主流程 | 四步通过、审计七列可查；已据此留下回归断言 `apitest/check_lesson10_fixture.py`。记录 `reports/review-04.md`（待杜敏本人签名） |
 
-| 判据 | 报告 |
-| --- | --- |
-| 第10课交付总览 | [lesson10-delivery.md](reports/lesson10-delivery.md) |
-| 独立演示清单 | [demo-checklist.md](reports/demo-checklist.md) |
-| 测试收口与先红后绿 | [gate-red-green.md](reports/gate-red-green.md) |
-| 从零启动与 H5 等价链路 | [boot-reproduce.md](reports/boot-reproduce.md) |
-| 换目录、registry 与备份回滚演练 | [release-rollback.md](reports/release-rollback.md) |
-| 流水线与镜像追溯 | [pipeline.md](reports/pipeline.md) |
-| 观测、面板与告警 | [observe-alert.md](reports/observe-alert.md) |
-| 压测与改进 | [bench.md](reports/bench.md) |
-| 真实用户反馈 | [feedback.md](reports/feedback.md) |
-| 命令盘点 | [command-inventory.md](reports/command-inventory.md) |
-| 交接材料（私有，不入库） | 交接说明与数据说明随 `handover-packs/2026-11-16-next15.zip` 私下传递；仓库内不含 |
-| 场景矩阵与逐条映射 | [scenario-matrix.md](reports/scenario-matrix.md)、[scenario-coverage.md](reports/scenario-coverage.md) |
-| 镜像 0 源码方案与验证 | [no-source-plan.md](reports/no-source-plan.md) |
-| 在线用例执行记录 | [online-cases.md](reports/online-cases.md) |
-| 安全适用性与技术栈等价 | [next-risk-applicability.md](reports/next-risk-applicability.md)、[stack-equivalence.md](reports/stack-equivalence.md)、[course-decisions-2026-11-14.md](reports/course-decisions-2026-11-14.md) |
-| 索引迁移 | [migration/README.md](reports/lesson-10/20261114T072100Z-apply/migration/README.md) |
-| Next 15 升级批次 | [验证与阻塞记录](reports/lesson-10/20261116T124118Z-next15/README.md) |
-| 原始证据 | `reports/lesson-10/20261114T072100Z-apply/` |
+五条中第 3 条由 AI 代理独立交叉评审发现真实缺陷（`ctx` 未定义、`writable` 未落库、npm 门禁漏报）；第 5 条为组员杜敏的人工 peer review，换目录复跑四步演示，如实记录 fixture 状态陈旧与网关地址两项演示前待修项，并按「人工确认须留新测试」补了回归断言 `apitest/check_lesson10_fixture.py`。
 
-## 三、未完成项
+## 4 高风险三查
 
-1. **真人环节**（本机无法替代）：3 名真实用户（9.5）、换人双跑（10.1）、另一人新目录/新机器启动（10.2）、组员本人签名（4.2）、A/B/C 分工与交叉复核署名（5.1）、真实负责人告警接收（8.5/8.6）。
-2. **远端环节**：main 保护未配置——当前账号 `admin=false, maintain=false`（5.6），故 7.3「不能进 main」未被证明；无线上实例，7.4 反查链缺最后一环。受控绿版本已达成（run `43885117587`，7.2 已勾）。
-3. **手机实机（3.2）与在线用例收口（3.3）**：浏览器验收目前只到桌面 headless Chrome；3.3 需有效模型 Key 才能把第 6 轮唯一的 skip 转成通过。
-4. **依赖/JWT 变更 7 项验收**：`2026-11-14-upgrade-deps-and-jwt` 的 1.4、2.4、3.3、4.4、5.4、6.1、6.2，实施代码已在仓库，缺验收与签字。
-5. **OS 层书面例外复查**：`reports/security-evidence/os-vuln-exceptions.json` 11 个 CVE 无上游修复版本，复查日期 **2026-12-15**，逾期门禁会判失败。
-6. **第9课 4.6 已补修**（`2026-11-16-harden-audit-field-bounds`），但历史变更 `security-fix-lesson09` 的 36 项勾选状态未改动——该变更 33 项已实现、3 项缺当次运行记录（2.5、4.8、7.4），补勾由该变更负责人裁定。
-7. 场景矩阵 505 条已逐条判定：待补断言 **0**、P0 缺口 0、弱候选 **0**、仅文件级 **0**；人工复核确认 185 条、部分覆盖 22 条（备注写明未断言部分）、N/A 23 条（附理由）、已知缺口 3 条（工具说明注入句式；教师端按班级查看 AI 提问历史；AI 解答加入错题本）。部分覆盖与已知缺口不得计入「场景全覆盖」。
+- **并发**（脚本）：`backend\.venv\Scripts\python.exe apitest\check_async_grading.py`（C1）+ `scripts\reproduce_async_grading.py`，对同一提交同一版本 20 次并发初批、成功后重投同一消息；断言返回相同任务编号、只建一条任务、重投不改写评分。结果：离线 57/57、真实队列 14/14、退出 0，20 请求共用任务编号 21、重投后 attempts 1→2 评分仍 70。记录 `reports/risk-concurrency.md`
+
+- **事务**（脚本）：`check_async_grading.py` 的 B3 故障注入——教师一次给两份提交下发初批、第二条插入时抛错；断言返回 503 不回显异常、本批任务 0 条、发件箱不残留、提交状态仍 `pending`。结果：B3 两条通过、57/57、退出 0。记录 `reports/risk-transaction.md`
+
+- **权限**（脚本）：`apitest\probe_security_precheck.py` + `check_async_grading.py` 的 E1，用合成师生验证跨班讲义下载、学生写工具、不同身份调用教师接口；断言本班 200、跨班 404 无正文留审计、未登录 401、学生 403、他班/他科教师 404、学生写工具不执行。结果：探针 41/41、E1 16 条拒绝、`check_mcp_tools.py` 78/78。记录 `reports/risk-authz.md`
+
+三条均用脚本复跑，人工只在用例设计阶段确认判据，不逐段读代码。
+
+## 5 门禁与演示
+
+- **验证命令**：`make check`（Windows 用 MinGW make，Makefile 自动选 `backend/.venv/Scripts/python.exe`）——最新 45/45 PASS、退出码 0，证据 `reports/lesson-10/20261205-fixture-regression/check.json`（新增 `check_lesson10_fixture` 回归断言；此前 44/44 见 `reports/lesson-10/20261204-demo-polish/check.json`）；`make check-security`——高危 0、依赖全登记、退出码 0。
+
+- **门禁挂进 CI**：`.github/workflows/lesson10.yml` 的 `make check`、`make check-security`、`build-and-scan` 三 job 在每次 PR 与 push 到 `main` 时自动执行。
+
+- **门禁挡住过一次的证据（先红后绿）**：`reports/gate-red-green.md` —— 第10课在 `backend/grading_service.py` 的 `matches()` 注入「跳过终评/重交保护」故障后 `make check` 退出码 1（`check_async_grading`、`check_quiz_homework` 红），恢复后退出 0；密钥扫描子项同样先红后绿。另 2026-11-17 镜像漏洞门禁先红后绿：`scripts/trivy_os_gate.py` 修复前 42/43、退出 1，修复后 43/43、退出 0（证据 `reports/lesson-10/20261117-image-vuln-gate/`）。
+
+- **演示录屏**：时长 ≤3 分钟，依次跑上述验证命令并展示结果，再登录系统走核心功能；下载地址见报告开头。
+
+## 6 复盘
+
+代价最大的一次返工：第9课安全修复时 CSRF 中间件对所有 POST/PUT/DELETE/PATCH 请求强制校验 `X-CSRF-Token`，但未登录请求没有 `csrf_token` Cookie 被直接 403，导致 `POST /api/auth/login` 无法访问、`make check` 中所有需登录用例全量失败。根因是把 CSRF 校验放在认证之前、未区分已登录 Cookie 会话与匿名请求。返工改为仅当存在 `csrf_token` Cookie 才校验、Bearer 头豁免、匿名请求放行由后续认证返回 401，并让登录/改密接口下发 `csrf_token`。代价：首次实现后门禁全量失败，排查约 30 分钟，修复后重跑全量回归确认无回归。记录 `reports/rework-lesson09-csrf.md`。
